@@ -1,11 +1,20 @@
 
 from flask import Flask, render_template
 
+from config import Config
+from database.database import initialise_database
+
+
 # Initialise Flask application
 app = Flask(__name__)
 
-# Application configuration
-app.config["SECRET_KEY"] = "CHANGE-THIS-TO-A-SECRET-KEY"
+# Load website configuration
+app.config.from_object(Config)
+
+
+# Initialise the database
+initialise_database(app.config["DATABASE_PATH"])
+
 
 # Website homepage
 @app.route("/")
@@ -18,8 +27,8 @@ def home():
 def health():
     return {
         "status": "online",
-        "application": "NWAA Training",
-        "version": "1.0.0"
+        "application": app.config["SITE_NAME"],
+        "version": app.config["SITE_VERSION"]
     }
 
 
