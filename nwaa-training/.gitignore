@@ -1,1 +1,77 @@
 
+# ==========================================
+# NWAA TRAINING ACADEMY
+# Git Ignore Configuration
+# ==========================================
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Private credentials
+credentials.json
+service-account.json
+service_account.json
+secrets.json
+token.json
+*.pem
+*.key
+
+# Python virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Flask private data
+instance/
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# Account spreadsheets
+*.xlsx
+*.xls
+*.csv
+
+# Private assessment records
+submissions/
+assessment_records/
+private/
+backups/
+
+# Logs
+*.log
+logs/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Visual Studio Code
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+
+# Build files
+build/
+dist/
+*.egg-info/
