@@ -425,13 +425,17 @@ def index():
 # =========================================================
 
 def register_blueprints(app: Flask) -> None:
-    """
-    Register the available website blueprints.
 
-    Additional blueprints will be registered as their
-    corresponding route files are implemented.
+    """
+    Register all implemented website blueprints.
     """
 
-    # Public website routes
+    from .auth import auth
+
+    # Public website
 
     app.register_blueprint(public)
+
+    # Authentication and account activation
+
+    app.register_blueprint(auth)
