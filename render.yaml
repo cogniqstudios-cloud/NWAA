@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: nwaa-training
+    runtime: python
+    plan: starter
+    region: frankfurt
+    branch: main
+    autoDeployTrigger: "off"
+
+    buildCommand: python -m pip install -r requirements.txt
+
+    startCommand: >-
+      export WEBSITE_URL="${WEBSITE_URL:-$RENDER_EXTERNAL_URL}" &&
+      python -m flask --app app init-db &&
+      exec python -m gunicorn --no-control-socket --workers 1 --threads 4 --bind "0.0.0.0:$PORT" 'app:create_app()'
+
+    healthCheckPath: /health
+
+    disk:
+      name: academy-data
+      mountPath: /var/data
+      sizeGB: 1
+
+    envVars:
+      - key: APP_ENV
+        value: production
+
+      - key: FLASK_DEBUG
+        value: "0"
+
+      - key: NWAA_INSTANCE
+        value: /var/data/academy
+
+      - key: SECRET_KEY
+        generateValue: true
