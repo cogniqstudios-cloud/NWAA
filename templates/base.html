@@ -1,0 +1,46 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro input(label,name,type='text',required=true,value='') %}<label>{{ label }}<input type="{{ type }}" name="{{ name }}" value="{{ value }}" {% if required %}required{% endif %}></label>{% endmacro %}
+{% macro area(label,name,value='',required=false) %}<label>{{ label }}<textarea name="{{ name }}" rows="3" {% if required %}required{% endif %}>{{ value or '' }}</textarea></label>{% endmacro %}
+{% macro select(label,name,options,selected='') %}<label>{{ label }}<select name="{{ name }}">
+{% for o in options %}<option {% if selected==o %}selected{% endif %}>{{ o }}</option>
+{% endfor %}</select></label>{% endmacro %}
+{% macro brand() %}<a class="brand" href="/"><span>✚</span>NWAA <em>Training</em></a>{% endmacro %}
+<!doctype html><html lang="en-GB"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>
+{% block title %}Academy{% endblock %} | NWAA Training</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<script defer src="/static/js/main.js"></script></head>
+<body class="{{ 'private' if current_user.is_authenticated else 'public' }}">
+<a class="skip" href="#main">Skip to content</a>
+{% if current_user.is_authenticated %}
+<header>{{ brand() }}<button id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+</header>
+<nav id="nav">{{ brand() }}<small>Academy</small>
+{% for path,label in [('/dashboard','Dashboard'),('/modules','Reference library' if current_user.role=='qualified' else 'Training modules'),('/theory','Assessments')] %}
+<a href="{{ path }}" {% if request.path.startswith(path) %}aria-current="page"{% endif %}>{{ label }}</a>
+{% endfor %}
+{% if current_user.is_staff %}<small>Instruction</small>
+<a href="/staff" {% if request.path.startswith(('/staff','/mark')) %}aria-current="page"{% endif %}>Staff centre</a>
+<a href="/sim" {% if request.path.startswith('/sim') %}aria-current="page"{% endif %}>Scenario simulator</a>
+{% endif %}
+<div class="identity"><strong>{{ current_user.username }}</strong><br>{{ current_user.role|title }}<form action="/logout" method="post">{{ csrf() }}<button class="ghost">Sign out</button>
+</form>
+</div>
+</nav>
+{% else %}<header>{{ brand() }}<a class="ghost" href="/login">Sign in</a>
+</header>
+{% endif %}
+<main id="main">
+{% if config.MODE!='production' %}<div class="eyebrow">Development · Private preview</div>
+{% endif %}
+{% for msg in get_flashed_messages() %}<p class="alert" role="status">{{ msg }}</p>
+{% endfor %}
+{% if message %}<p class="alert" role="alert">{{ message }}</p>
+{% endif %}
+{% block body %}{% endblock %}
+<footer>NWAA Training Academy is an independent roleplay project for NORTHWEST Merseyside RP. It is not affiliated with the NHS, any ambulance service or air ambulance charity. Training is fictional, provides no real-world clinical qualification and must not be used to guide patient care.</footer>
+</main>
+</body>
+</html>

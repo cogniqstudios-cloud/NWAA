@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% block body %}<small>Private marking · {{ exam.reference }}</small>
+<h1>{{ exam.user.username }}</h1>
+<p>Submitted {{ exam.submitted_at }} UTC · Automated authorship detection unavailable. Review the work yourself.</p>
+<p>Candidate context · {{ paper.explanation or 'None' }}</p>
+<form method="post">{{ csrf() }}<input type="hidden" name="revision" value="{{ paper.revision }}">
+{% for k,a in answers.items() %}<section>
+<h2>{{ a.prompt_snapshot }}</h2>
+<p class="lines">{{ a.response }}</p>
+{% if paper.snapshot[k].kind=='objective' %}Automatic mark · {{ a.marks }}/1
+{% else %}<small>Private rubric</small>
+<p>{{ paper.snapshot[k].key }}</p>
+<label>Marks out of {{ a.max_marks }}<input type="number" name="m{{ k }}" min="0" max="{{ a.max_marks }}" value="{{ a.marks if a.marks is not none else '' }}" required></label>{{ area('Feedback for trainee','f'+k,a.feedback) }}{% endif %}</section>
+{% endfor %}
+{{ area('Private review notes','notes',paper.private_notes) }}{{ area('Overall feedback for trainee','feedback',exam.feedback,true) }}
+<div class="row">
+<button class="ghost" name="action" value="save" formnovalidate>Save marking</button>
+<button name="action" value="release" data-confirm="Release this result to the trainee?">Release result</button>
+</div>
+</form>
+{% endblock %}

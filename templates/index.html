@@ -1,0 +1,27 @@
+{% extends 'base.html' %}{% block body %}
+<section class="hero">
+<div>
+<small>NORTHWEST Merseyside RP</small>
+<h1>HEMS Doctor<br>Training Academy</h1>
+<p>Work through 11 modules, test your knowledge and take part in a fictional incident with an instructor.</p>
+<div class="row">
+{% if current_user.is_authenticated %}<a class="btn" href="/dashboard">Open dashboard →</a>
+{% else %}<a class="btn" href="/login">Academy sign-in →</a>
+<a class="ghost" href="/activate">Activate account</a>
+{% endif %}</div>
+</div><img src="/static/images/flight.svg" alt="Illustration of a roleplay rescue helicopter">
+</section>
+<div class="grid">
+{% for h,p in [('Learn','Resume from your saved slide. Pass each knowledge check with at least 8 out of 10.'),('Take the theory exam','Save your work and return later. An instructor will review your written scenarios.'),('Complete the practical','Join your instructor in game for a fictional incident and receive individual feedback.')] %}<section>
+<small>Stage 0{{ loop.index }}</small>
+<h2>{{ h }}</h2>
+<p>{{ p }}</p>
+</section>
+{% endfor %}</div>
+<section>
+<h2>Joining the academy</h2>
+{% if config.APPLICATION_FORM_URL %}<a class="btn" href="{{ config.APPLICATION_FORM_URL }}">Apply for HEMS Doctor training ↗</a>
+{% else %}<p>Applications are currently closed.</p>
+{% endif %}<p>Approved applicants receive a private activation link by Discord DM.</p>
+</section>
+{% endblock %}

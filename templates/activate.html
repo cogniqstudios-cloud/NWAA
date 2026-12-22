@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block body %}<section class="narrow">
+<small>Approved applicants</small>
+<h1>Activate account</h1>
+<form method="post">{{ csrf() }}<label>Private code<input id="code" name="code" type="password" autocomplete="off" required></label>
+{% for name,label in [('password','New password'),('confirm','Confirm password')] %}<label>{{ label }} · {{ minimum }} characters minimum<input type="password" name="{{ name }}" autocomplete="new-password" minlength="{{ minimum }}" required></label>
+{% endfor %}<button>Activate account</button>
+</form>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% block body %}<small>Module {{ m.number }} · {{ 'Review' if review else 'Progress saves on navigation' }}</small>
+<h1>{{ m.title }}</h1>
+{% if last %}<p class="alert">Latest score {{ last.score }}/10 · {{ 'Passed' if last.passed else 'Review the slides and try again.' }}</p>
+{% endif %}
+<form method="post">{{ csrf() }}<div class="row">Slide {{ s.position }} of {{ total }}<button type="button" class="ghost" id="zoom">Toggle zoom</button>
+</div>
+<div class="slide" tabindex="0"><img alt="{{ s.title or m.title }}" src="data:image/png;base64,{{ image }}">
+</div>
+<div class="row">
+{% if s.position>1 %}<button class="ghost" name="action" value="prev">Previous</button>
+{% endif %}
+{% if s.position<total %}<button name="action" value="next">Next slide →</button>{% elif not review %}<button name="action" value="finish">Finish module</button>
+{% else %}<a class="btn" href="/modules">Return to modules</a>
+{% endif %}</div>
+</form>
+{% endblock %}

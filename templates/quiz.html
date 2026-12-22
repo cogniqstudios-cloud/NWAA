@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block body %}<small>Module {{ m.number }} · 8/10 to pass</small>
+<h1>{{ m.title }}</h1>
+<form method="post">{{ csrf() }}<input type="hidden" name="token" value="{{ token }}">
+{% for q in bank %}<fieldset><legend>{{ loop.index }}. {{ q.prompt }}</legend>
+{% for c in q.choices %}<label>
+<input type="radio" required name="{{ q.id }}" value="{{ c }}"> {{ c }}</label>
+{% endfor %}</fieldset>
+{% endfor %}<button name="action" value="submit">Submit answers</button>
+</form>
+{% endblock %}

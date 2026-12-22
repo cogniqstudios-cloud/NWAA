@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block body %}<section>
+<small>{{ code }}</small>
+<h1>{{ message }}</h1>
+<p>{{ {400:'Check your entries and refresh the form if your session expired.',403:'Your account cannot open this record.',409:'Your saved data has changed or the action is unavailable. Reopen the record before trying again.',429:'Please wait before trying again.'}.get(code,'Reopen the page from the academy menu.') }}</p>
+<a href="/">Return home</a>
+</section>
+{% endblock %}

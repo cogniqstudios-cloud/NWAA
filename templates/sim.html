@@ -1,0 +1,108 @@
+{% extends 'base.html' %}{% block body %}
+<small>Staff only · Fictional roleplay · No real patient data</small>
+{% if not run %}<h1>AI Scenario Generator</h1>
+<section>
+<h2>{{ 'AI preview available' if online else 'Manual case builder' }}</h2>
+{% if online %}<form method="post">{{ csrf() }}<div class="grid">{{ input('Age','age','number') }}{{ select('Sex','sex',['Randomised','Male','Female','Other']) }}{{ select('Call type','call',types) }}{{ input('History','history','text',false) }}
+{{ select('Audience','audience',['Doctor','Paramedic','Advanced Paramedic']) }}{{ select('Difficulty','difficulty',['Foundation','Intermediate','Advanced','Critical Care']) }}{{ select('Condition','condition',['Randomised','Stable','Unstable','Deteriorating']) }}
+{% for k in ['name','weight','location','objectives','diagnosis','medication','allergies','circumstances'] %}{{ input(k|title,k,'text',false) }}{% endfor %}</div>
+<p>Your fictional inputs will be sent to the configured provider.</p>
+<button name="action" value="generate">Generate scenario</button>
+</form>
+{% else %}<p>AI is disconnected. Create your own case or adapt the fictional sample.</p>
+{% endif %}
+<a href="/sim?example=1">Load fictional chest pain example →</a>
+</section>
+<details {% if facts %}open{% endif %}><summary>Build or edit a case</summary>
+<form method="post">{{ csrf() }}{{ input('Case title','title') }}{{ area('Character profile','Profile',facts.get('Profile')) }}<div class="grid">
+{% for k in fields %}{{ area(k,k,facts.get(k),k=='Dispatch') }}{% endfor %}
+{% for k,v in units.items() %}{{ input(k+' · '+v,k,'text',false,facts.get(k,'')) }}{% endfor %}</div>
+<button name="action" value="save">Save new template</button>
+</form>
+</details>
+<h2>Case library</h2>
+<form class="row">
+<input name="q" aria-label="Search templates" placeholder="Find a case">
+<button>Search</button>
+</form>
+{% for c in cases %}<article>
+<h3>{{ c.title }}</h3>
+<a href="/sim?copy={{ c.id }}">Edit as copy</a>
+<form method="post" class="row">{{ csrf() }}<input type="hidden" name="case" value="{{ c.id }}">
+<label>Session<select name="candidate">
+<option value="">Practice</option>
+{% for u in users %}<option value="{{ u.id }}">{{ u.username }}</option>
+{% endfor %}</select></label>
+<button name="action" value="start">Start session</button>
+</form>
+</article>
+{% else %}<p>No matching templates.</p>
+{% endfor %}
+<h2>Sessions</h2>
+{% for r in runs %}<article>
+<a href="/sim/{{ r.id }}">Session {{ r.id }} · {{ r.state.status }} · {{ r.created_at.date() }}</a>
+</article>
+{% endfor %}
+{% else %}
+{% macro meta() %}{{ csrf() }}<input type="hidden" name="revision" value="{{ run.revision }}">{% endmacro %}
+<h1>Session {{ run.id }}</h1>
+<p>{{ state.status|title }} · {{ state.minutes }} minutes simulated · {{ facts.Profile }}</p>
+<div class="row">
+<a href="/sim">Library</a>
+<a href="?export=private">Private timeline</a>
+<a href="?export=spoken">Spoken lines only</a>
+</div>
+<div class="panels">
+<section>
+<h2>Case controls</h2>
+<p>{{ facts.Dispatch }}</p>
+{% if state.status!='ended' %}<form method="post">{{ meta() }}<div class="row">
+{% if state.status=='running' %}<button name="action" value="pause">Pause</button>
+{% else %}<button name="action" value="resume">Resume</button>
+{% endif %}<button class="ghost" name="action" value="end" data-confirm="End and lock the session?">End session</button>
+</div>
+</form>
+{% endif %}
+<details><summary>Private case notes</summary>
+{% for k in fields %}<h3>{{ k }}</h3>{{ facts[k] }}{% endfor %}</details>
+</section>
+<section>
+<h2>Conversation</h2>
+{% if state.status=='running' %}<form method="post">{{ meta() }}{{ area('What did the trainee say?','question',question) }}<label>Finding<select name="key">
+{% if online %}<option value="">AI match · sends question only</option>
+{% endif %}{% for k in public+['Observations'] %}<option>{{ k }}</option>
+{% endfor %}</select></label>
+<button name="action" value="match">Preview response</button>
+<label>Spoken response<textarea name="spoken" id="spoken" rows="4">{{ reply or '' }}</textarea></label>
+<div class="row">
+<button type="button" class="ghost" data-copy="spoken">Copy line</button>
+<button type="button" class="ghost" id="present">Show line</button>
+<button name="action" value="speak">Record as spoken</button>
+</div>
+</form><dialog id="screen">
+<p></p>
+<form method="dialog">
+<button>Close</button>
+</form></dialog>
+{% endif %}
+<h3>Timeline</h3>
+{% for e in run.events|reverse %}<article>
+<small>{{ e.minute }} min · {{ e.action }}</small>
+<p>{{ e.question }} {{ e.spoken }} {{ e.change }}</p>
+{% if e.observations %}{% for k,v in e.observations.items() %}{{ k }} {{ v }} · {% endfor %}{% endif %}</article>
+{% endfor %}</section>
+<section>
+<h2>Simulated monitor</h2>
+<p>Instructor-entered values only</p>
+<div class="monitor">
+{% for k,v in units.items() %}<article>{{ k }}<strong>{{ facts[k] or '—' }}</strong>{{ v }}</article>
+{% endfor %}</div>
+{% if state.status=='running' %}<form method="post">{{ meta() }}{{ select('Change label','change',['Maintain','Improve','Deteriorate','Complication']) }}<p>Set new observations manually. Labels do not predict physiology.</p>
+<label>Advance minutes<input type="number" name="advance" min="0" max="60" value="0"></label>
+<details><summary>Edit findings</summary>
+{% for k in units %}{{ input(k,k,'text',false,facts[k]) }}{% endfor %}{% for k in fields %}{{ area(k,k,facts[k]) }}{% endfor %}</details>{{ area('Private notes','notes',state.notes) }}<button name="action" value="update">Save changes</button>
+</form>
+{% else %}<p>{{ state.notes }}</p>
+{% endif %}</section>
+</div>
+{% endif %}{% endblock %}

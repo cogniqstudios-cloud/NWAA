@@ -1,0 +1,44 @@
+{% extends 'base.html' %}{% block body %}<small>{{ u.role }} · {{ u.status }}</small>
+<h1>{{ u.username }}</h1>
+<p>{{ u.progress|selectattr('completed')|list|length }}/11 modules passed · Instructor {{ u.instructor.username if u.instructor else 'unassigned' }}</p>
+{% if current_user.role!='instructor' and u.role!='owner' and (current_user.role=='owner' or u.role in ['trainee','qualified']) %}
+<section>
+<p>Discord ID · {{ u.discord_id }}</p>
+{% if u.status=='pending' %}<form method="post">{{ csrf() }}<button name="action" value="invite" data-confirm="Replace any earlier invitation?">Issue private link</button>
+</form>
+{% endif %}
+<div class="grid">
+<form method="post">{{ csrf() }}{{ select('Account status','status',['active' if u.password_hash else 'pending','suspended','disabled'],u.status) }}<button class="ghost" name="action" value="status">Set status & revoke sessions</button>
+</form>
+{% if u.role in ['trainee','qualified'] %}<form method="post">{{ csrf() }}<label>Assigned instructor<select name="teacher">
+{% for t in teachers %}<option value="{{ t.id }}" {% if u.instructor_id==t.id %}selected{% endif %}>{{ t.username }}</option>
+{% endfor %}</select></label>
+<button class="ghost" name="action" value="assign">Assign</button>
+</form>
+{% endif %}
+{% if current_user.role=='owner' and u.is_active and u.role!='qualified' %}<form method="post">{{ csrf() }}{{ select('Role','role',['trainee','instructor','admin'],u.role) }}<button class="ghost" data-confirm="Change permissions?" name="action" value="role">Change role</button>
+</form>
+{% endif %}</div>
+</section>
+{% endif %}
+<details><summary>Quiz history</summary>
+{% for a in attempts %}<article>{{ a.module.title }} · {{ a.score }}/{{ a.total }} · {{ a.created_at.date() }}</article>
+{% endfor %}</details>
+{% for e in exams %}<article>{{ e.reference }} · {{ e.status }}{% for r in e.practical_results %}<p class="lines">{{ r.feedback }}</p>
+{% endfor %}</article>
+{% endfor %}
+{% if can_test %}<section>
+<h2>Record practical</h2>
+<p>Use fictional details only. Choose the outcome independently of the score.</p>
+<form method="post">{{ csrf() }}<input type="hidden" name="previous" value="{{ exams[0].practical_results|length }}">
+<input type="hidden" name="reference" value="{{ exams[0].reference }}">
+<label>Optional simulation<select name="run">
+<option value="">External practical</option>
+{% for r in runs %}<option value="{{ r.id }}">Session {{ r.id }}</option>
+{% endfor %}</select></label>
+{{ input('Fictional scenario','scenario') }}<label>Score out of 100<input name="score" type="number" min="0" max="100" required></label>
+{{ area('Strengths','strengths','',true) }}{{ area('Missed information, safety concerns and areas to improve','improvements','',true) }}{{ area('Development plan, revision and reassessment','plan','',true) }}
+{{ select('Instructor decision','outcome',['Deferred','Fail','Pass']) }}<button name="action" value="practical" data-confirm="Record this outcome permanently?">Record practical</button>
+</form>
+</section>
+{% endif %}{% endblock %}
