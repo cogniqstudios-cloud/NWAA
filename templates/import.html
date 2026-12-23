@@ -1,6 +1,0 @@
-{% extends 'base.html' %}{% block body %}<h1>Confirm {{ rows|length }} pending accounts</h1>
-{% for name,id in rows %}<article>{{ name }} · {{ id }}</article>
-{% endfor %}<form method="post" action="/staff/import">{{ csrf() }}<textarea hidden name="csv">{{ content }}</textarea>
-<button>Confirm import</button>
-</form>
-{% endblock %}
